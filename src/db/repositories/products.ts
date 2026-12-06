@@ -45,9 +45,10 @@ export const ALLOWED_DIMENSIONS: Record<SaleType, Dimension[]> = {
   weight: ['mass', 'commercial'],
   volume: ['volume', 'commercial'],
   unit: ['count', 'commercial'],
+  pack: ['commercial'],
 };
 
-export const SALE_TYPE_LABEL: Record<SaleType, string> = { weight: 'por peso', volume: 'por volumen', unit: 'por unidad' };
+export const SALE_TYPE_LABEL: Record<SaleType, string> = { weight: 'por peso', volume: 'por volumen', unit: 'por unidad', pack: 'por caja o saco' };
 
 
 /** Revisa todos los campos y devuelve los errores juntos, para mostrarlos en el formulario. */

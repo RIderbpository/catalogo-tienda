@@ -12,6 +12,7 @@ const SALE_TYPE_LABEL: Record<SaleType, string> = {
   weight: 'Por peso',
   volume: 'Por volumen',
   unit: 'Por unidad',
+  pack: 'Por caja o saco',
 };
 
 /** Ficha del producto: foto, datos, presentaciones y precios equivalentes. */

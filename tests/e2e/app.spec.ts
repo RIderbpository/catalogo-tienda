@@ -302,3 +302,17 @@ test('ventana de categoría: la casilla queda arriba, visible, y el fondo no se 
   expect(await page.evaluate(() => document.body.style.position)).toBe('');
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollAtOpen);
 });
+
+test('formulario: venta por caja (chica, mediana, grande), saco y docena', async ({ page }) => {
+  await page.goto('./#/admin/producto/nuevo');
+  await createPin(page);
+  await page.getByLabel('Nombre *').fill('Galletas surtidas (EJEMPLO)');
+  await page.getByLabel('Tipo de venta *').selectOption('pack');
+  const quick = page.getByRole('group', { name: 'Agregar rápido' });
+  await quick.getByRole('button', { name: 'Por caja' }).click();
+  await quick.getByRole('button', { name: 'Por saco' }).click();
+  await page.getByRole('group', { name: 'Tamaño de la presentación 1' }).getByRole('button', { name: 'Chica' }).click();
+  await page.getByRole('group', { name: 'Tamaño de la presentación 2' }).getByRole('button', { name: 'Grande' }).click();
+  await expect(page.getByRole('group', { name: 'Presentación 2' }).getByLabel('Nombre')).toHaveValue('Caja grande');
+  await page.getByRole('region', { name: 'Precios y presentaciones' }).screenshot({ path: 'test-results/pantallas/18-caja-saco-docena.png' });
+});

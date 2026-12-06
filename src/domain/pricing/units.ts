@@ -37,6 +37,7 @@ export const BUILTIN_UNITS = [
   u('half_dozen', 'media docena', 'medias docenas', '½ doc.', 'count', '6'),
   u('package', 'paquete', 'paquetes', 'paq.', 'commercial'),
   u('bag', 'bolsa', 'bolsas', 'bolsa', 'commercial'),
+  u('sack', 'saco', 'sacos', 'saco', 'commercial'),
   u('box', 'caja', 'cajas', 'caja', 'commercial'),
   u('bottle', 'botella', 'botellas', 'bot.', 'commercial'),
   u('can', 'lata', 'latas', 'lata', 'commercial'),

@@ -108,6 +108,13 @@ describe('unidades comerciales', () => {
   it('varios paquetes', () => {
     expect(ok(GALLETAS, '3', 'package').charge.toFixed(2)).toBe('19.50');
   });
+  it('sacos y cajas: precio por empaque completo', () => {
+    expect(ok({ price: '150.00', quantity: '1', unitCode: 'sack' }, '3', 'sack').charge.toFixed(2)).toBe('450.00');
+    expect(ok({ price: '96.00', quantity: '1', unitCode: 'box' }, '2', 'box').charge.toFixed(2)).toBe('192.00');
+  });
+  it('docenas y unidades se convierten', () => {
+    expect(ok({ price: '7.00', quantity: '1', unitCode: 'dozen' }, '6', 'unit').charge.toFixed(2)).toBe('3.50');
+  });
   it('no se convierten a otras unidades', () => {
     const r = calculatePrice(GALLETAS, { quantity: '1', unitCode: 'box' });
     expect(r.ok).toBe(false);

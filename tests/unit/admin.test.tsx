@@ -211,6 +211,69 @@ describe('formulario de producto', () => {
     expect((await db.products.get(leche.id))?.brand).toBe('Marca ficticia');
   });
 
+  it('registra un producto que se vende solo por caja o saco', async () => {
+    renderAt('/admin/producto/nuevo');
+    await screen.findByRole('form', { name: 'Nuevo producto' });
+    fireEvent.change(screen.getByLabelText('Nombre *'), { target: { value: 'Arroz en saco (EJEMPLO)' } });
+    fireEvent.change(screen.getByLabelText('Categoría *'), { target: { value: await categoryId('Arroz') } });
+    fireEvent.change(screen.getByLabelText('Tipo de venta *'), { target: { value: 'pack' } });
+    const options = Array.from((screen.getByLabelText('Unidad') as HTMLSelectElement).options).map((o) => o.value);
+    expect(options).toEqual(expect.arrayContaining(['box', 'sack', 'bag']));
+    expect(options).not.toContain('kg');
+    fireEvent.change(screen.getByLabelText('Unidad'), { target: { value: 'sack' } });
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Saco 50 kg' } });
+    fireEvent.change(screen.getByLabelText('Precio de venta (S/)'), { target: { value: '150' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
+    expect(await screen.findByText('Por caja o saco')).toBeTruthy();
+    expect(screen.getByLabelText('Precio registrado').textContent).toContain('S/ 150.00por saco');
+  });
+
+  it('botones rápidos: por caja, por saco y por docena', async () => {
+    renderAt('/admin/producto/nuevo');
+    await screen.findByRole('form', { name: 'Nuevo producto' });
+    const quick = screen.getByRole('group', { name: 'Agregar rápido' });
+    fireEvent.click(within(quick).getByRole('button', { name: 'Por caja' }));
+    fireEvent.click(within(quick).getByRole('button', { name: 'Por saco' }));
+    const unitOf = (n: number) => (within(screen.getByRole('group', { name: `Presentación ${n}` })).getByLabelText('Unidad') as HTMLSelectElement).value;
+    const nameOf = (n: number) => (within(screen.getByRole('group', { name: `Presentación ${n}` })).getByLabelText('Nombre') as HTMLInputElement).value;
+    expect([unitOf(2), nameOf(2), unitOf(3), nameOf(3)]).toEqual(['box', 'Caja', 'sack', 'Saco']);
+    // La docena pasa el producto a «por unidad» (el kilo se cambia por unidad).
+    fireEvent.click(within(quick).getByRole('button', { name: 'Por docena' }));
+    expect((screen.getByLabelText('Tipo de venta *') as HTMLSelectElement).value).toBe('unit');
+    expect([unitOf(1), unitOf(4), nameOf(4)]).toEqual(['unit', 'dozen', 'Docena']);
+  });
+
+  it('cajas chica, mediana y grande, cada una con su precio', async () => {
+    renderAt('/admin/producto/nuevo');
+    await screen.findByRole('form', { name: 'Nuevo producto' });
+    fireEvent.change(screen.getByLabelText('Nombre *'), { target: { value: 'Galletas surtidas (EJEMPLO)' } });
+    fireEvent.change(screen.getByLabelText('Categoría *'), { target: { value: await categoryId('Galletas') } });
+    fireEvent.change(screen.getByLabelText('Tipo de venta *'), { target: { value: 'pack' } });
+    const quick = screen.getByRole('group', { name: 'Agregar rápido' });
+    fireEvent.click(within(quick).getByRole('button', { name: 'Por caja' }));
+    fireEvent.click(within(quick).getByRole('button', { name: 'Por caja' }));
+    const sizes: [number, string, string][] = [[1, 'Chica', '10'], [2, 'Mediana', '18'], [3, 'Grande', '30']];
+    for (const [n, size, price] of sizes) {
+      const card = screen.getByRole('group', { name: `Presentación ${n}` });
+      fireEvent.click(within(card).getByRole('button', { name: size }));
+      fireEvent.change(within(card).getByLabelText('Precio de venta (S/)'), { target: { value: price } });
+    }
+    const card1 = screen.getByRole('group', { name: 'Presentación 1' });
+    fireEvent.change(within(card1).getByLabelText('Nombre'), { target: { value: 'Caja chica x12' } });
+    fireEvent.click(within(card1).getByRole('button', { name: 'Grande' }));
+    expect((within(card1).getByLabelText('Nombre') as HTMLInputElement).value).toBe('Caja grande x12');
+    fireEvent.click(within(card1).getByRole('button', { name: 'Chica' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar producto' }));
+    await screen.findByText('Por caja o saco');
+    const saved = await product('Galletas surtidas (EJEMPLO)');
+    const pres = await db.presentations.where('productId').equals(saved.id).sortBy('sortOrder');
+    expect(pres.map((p) => [p.name, p.unitCode, p.salePrice])).toEqual([
+      ['Caja chica x12', 'box', '10'],
+      ['Caja mediana', 'box', '18'],
+      ['Caja grande', 'box', '30'],
+    ]);
+  });
+
   it('al cambiar el tipo de venta, ajusta las unidades que ya no corresponden', async () => {
     renderAt('/admin/producto/nuevo');
     await screen.findByRole('form', { name: 'Nuevo producto' });

@@ -1,5 +1,17 @@
 # Registro de versiones
 
+## 0.7.2 — venta por caja, saco y docena (2026-12-06)
+
+**Agregado** (pedido de la tienda)
+- Nuevo tipo de venta «Por caja o saco (empaque cerrado)» para productos que solo se venden así.
+- Nueva unidad «saco» (además de caja, bolsa, paquete, botella, lata, bandeja).
+- En el formulario, botones rápidos «Por caja», «Por saco» y «Por docena» para agregar esas presentaciones
+  a cualquier producto. El precio de caja o saco es por empaque completo; en el nombre se indica el contenido
+  («Saco 50 kg», «Caja x24»). La docena pasa el producto a «por unidad» y la calculadora convierte
+  docenas, medias docenas y unidades.
+- Cajas y sacos con tamaño: chica, mediana o grande (saco chico, mediano o grande). Cada tamaño es una
+  presentación con su propio precio; en la calculadora se elige cuál.
+
 ## 0.7.1 — corrección (2026-12-06)
 
 **Corregido** (reportado en el iPhone): al escribir en una ventana (por ejemplo, «Nueva categoría») el cursor

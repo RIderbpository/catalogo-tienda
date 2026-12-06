@@ -14,7 +14,8 @@ import type { PinHash } from '../services/security';
 export type ISODate = string;
 export type DecimalText = string;
 
-export type SaleType = 'weight' | 'volume' | 'unit';
+/** pack = se vende solo en empaque cerrado (caja, saco, bolsa…), con precio por empaque. */
+export type SaleType = 'weight' | 'volume' | 'unit' | 'pack';
 export type ProductStatus = 'active' | 'inactive';
 
 export interface Category {

@@ -62,16 +62,40 @@ const SALE_TYPES: { value: SaleType; label: string }[] = [
   { value: 'weight', label: 'Por peso (kg, g…)' },
   { value: 'volume', label: 'Por volumen (L, ml…)' },
   { value: 'unit', label: 'Por unidad (unidad, docena…)' },
+  { value: 'pack', label: 'Por caja o saco (empaque cerrado)' },
 ];
 
-const DEFAULT_UNIT: Record<SaleType, string> = { weight: 'kg', volume: 'l', unit: 'unit' };
-const DEFAULT_NAME: Record<string, string> = { kg: 'Kilo', l: 'Litro', unit: 'Unidad' };
+const DEFAULT_UNIT: Record<SaleType, string> = { weight: 'kg', volume: 'l', unit: 'unit', pack: 'box' };
+const DEFAULT_NAME: Record<string, string> = { kg: 'Kilo', l: 'Litro', unit: 'Unidad', box: 'Caja', sack: 'Saco', dozen: 'Docena' };
+
+/** Tamaños para cajas y sacos. Cada tamaño es una presentación con su propio precio. */
+const SIZES: Record<string, { base: string; sizes: string[] }> = {
+  box: { base: 'Caja', sizes: ['chica', 'mediana', 'grande'] },
+  sack: { base: 'Saco', sizes: ['chico', 'mediano', 'grande'] },
+};
+
+/** Tamaño elegido según el nombre ("Caja mediana" → "mediana"). */
+function sizeFromName(unitCode: string, name: string): string | undefined {
+  const def = SIZES[unitCode];
+  const words = name.trim().toLowerCase().split(/\s+/);
+  return def?.sizes.find((s) => words.includes(s));
+}
+
+/** Cambia el tamaño en el nombre, conservando el resto ("Caja x24" → "Caja grande x24"). */
+function nameWithSize(unitCode: string, name: string, size: string | undefined): string {
+  const def = SIZES[unitCode]!;
+  const rest = name
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w && w.toLowerCase() !== def.base.toLowerCase() && !def.sizes.includes(w.toLowerCase()))
+    .join(' ');
+  return [def.base, size, rest].filter(Boolean).join(' ');
+}
 
 let keyCounter = 0;
 const nextKey = () => `p${++keyCounter}`;
 
-function newPresentation(saleType: SaleType, isPricingBase: boolean): PresentationDraft {
-  const unitCode = DEFAULT_UNIT[saleType];
+function newPresentation(saleType: SaleType, isPricingBase: boolean, unitCode = DEFAULT_UNIT[saleType]): PresentationDraft {
   return {
     key: nextKey(),
     name: DEFAULT_NAME[unitCode] ?? '',
@@ -227,8 +251,18 @@ function ProductForm({ product }: { product?: ProductWithPresentations }) {
     }));
   }
 
-  function addPresentation() {
-    setDraft((d) => ({ ...d, presentations: [...d.presentations, newPresentation(d.saleType, d.presentations.length === 0)] }));
+  /** Agrega una presentación; con unitCode, una caja o un saco (válidos en cualquier tipo de venta). */
+  function addPresentation(unitCode?: string) {
+    setDraft((d) => ({
+      ...d,
+      presentations: [...d.presentations, newPresentation(d.saleType, d.presentations.length === 0, unitCode)],
+    }));
+  }
+
+  /** La docena es una unidad de conteo: el producto pasa a venderse «por unidad». */
+  function addDozen() {
+    if (draft.saleType !== 'unit') changeSaleType('unit');
+    addPresentation('dozen');
   }
 
   function removePresentation(key: string) {
@@ -453,9 +487,24 @@ function ProductForm({ product }: { product?: ProductWithPresentations }) {
                   onRemove={() => removePresentation(p.key)}
                 />
               ))}
-              <button type="button" className="button secondary" onClick={addPresentation}>
+              <button type="button" className="button secondary" onClick={() => addPresentation()}>
                 <PlusIcon /> Agregar otra presentación
               </button>
+              <div className="quick-add" role="group" aria-label="Agregar rápido">
+                <button type="button" className="button secondary small" onClick={() => addPresentation('box')}>
+                  <PlusIcon /> Por caja
+                </button>
+                <button type="button" className="button secondary small" onClick={() => addPresentation('sack')}>
+                  <PlusIcon /> Por saco
+                </button>
+                <button type="button" className="button secondary small" onClick={addDozen}>
+                  <PlusIcon /> Por docena
+                </button>
+              </div>
+              <p className="hint">
+                Caja y saco: en el nombre indica el contenido («Saco 50 kg», «Caja x24»); el precio es por caja o saco
+                completo. Docena: el producto se vende por unidad y la calculadora convierte docenas y unidades.
+              </p>
             </div>
           </Section>
 
@@ -554,7 +603,29 @@ function PresentationEditor({
           </button>
         )}
       </header>
-      <Field id={id('name')} label="Nombre" hint='Ej.: "Kilo", "Paquete x6", "Caja x24".' error={err('name')}>
+      {SIZES[p.unitCode] && (
+        <div className="field">
+          <span className="label">Tamaño</span>
+          <div className="chips" role="group" aria-label={`Tamaño de la presentación ${index + 1}`}>
+            {SIZES[p.unitCode]!.sizes.map((size) => {
+              const selected = sizeFromName(p.unitCode, p.name) === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  className="chip"
+                  aria-pressed={selected}
+                  onClick={() => onChange({ name: nameWithSize(p.unitCode, p.name, selected ? undefined : size) })}
+                >
+                  {size[0]!.toUpperCase() + size.slice(1)}
+                </button>
+              );
+            })}
+          </div>
+          <span className="hint">Opcional. Para cada tamaño agrega otra caja o saco con su propio precio.</span>
+        </div>
+      )}
+      <Field id={id('name')} label="Nombre" hint='Ej.: "Kilo", "Caja x24", "Saco 50 kg".' error={err('name')}>
         <input id={id('name')} value={p.name} onChange={(e) => onChange({ name: e.target.value })} {...invalidProps(id('name'), err('name'))} />
       </Field>
       <div className="field-row">
