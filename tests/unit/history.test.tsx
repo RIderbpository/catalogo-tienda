@@ -1,6 +1,6 @@
 /** Etapa 8: historial de precios (serie, variaciones, pantallas). Datos ficticios "(EJEMPLO)". */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { routes } from '../../src/app/routes';
@@ -153,10 +153,11 @@ describe('historial de un producto', () => {
     renderAt(`/producto/${azucar.id}/historial`);
     const chart = await screen.findByRole('img');
     chart.focus();
+    const tooltip = () => document.querySelector('.chart-tooltip')?.textContent;
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect(screen.getByRole('status').textContent).toContain('S/ 5.00');
+    await waitFor(() => expect(tooltip()).toContain('S/ 5.00'));
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
-    expect(screen.getByRole('status').textContent).toContain('S/ 5.50');
+    await waitFor(() => expect(tooltip()).toContain('S/ 5.50'));
   });
 
   it('la ficha del producto enlaza al historial con el último cambio', async () => {
