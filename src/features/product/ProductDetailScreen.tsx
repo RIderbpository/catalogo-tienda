@@ -24,7 +24,8 @@ export function ProductDetailScreen() {
   useEffect(() => {
     if (data?.product && recorded.current !== data.product.id) {
       recorded.current = data.product.id;
-      void recordProductView(data.product.id);
+      // Registrar la consulta es secundario: si falla, la ficha se muestra igual.
+      recordProductView(data.product.id).catch((error) => console.warn('No se registró la consulta', error));
     }
   }, [data?.product]);
 

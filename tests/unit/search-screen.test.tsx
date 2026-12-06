@@ -20,6 +20,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   cleanup();
+  // Deja terminar las consultas pendientes antes de cerrar la base.
+  await new Promise((resolve) => setTimeout(resolve, 20));
   db.close();
   await CatalogDB.delete(dbName);
 });

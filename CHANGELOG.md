@@ -19,6 +19,8 @@ menos de 100 ms.
 
 **Pruebas**: 124 pruebas de lógica y pantallas (32 nuevas del buscador) y 7 de la app compilada.
 
+**Corregido**: al escribir rápido en el buscador se perdían letras (detectado por las pruebas automáticas).
+
 ## 0.4.0 — Etapa 4: catálogo de productos (2026-12-06)
 
 **Implementado**
