@@ -1,8 +1,11 @@
-import { EmptyState, Screen, ScreenHeader, SearchLauncher, Section, StageNotice, Tile } from '../../ui/components';
+import { EmptyState, Screen, ScreenHeader, SearchLauncher, Section, Tile } from '../../ui/components';
 import { BoxIcon, CatalogIcon } from '../../ui/icons';
+import { Loading, ProductList } from './components';
+import { useActiveProducts } from './data';
 
-/** Catálogo: entrada a categorías y lista completa de productos. */
+/** Catálogo: entrada a categorías y lista completa de productos activos. */
 export function CatalogScreen() {
+  const products = useActiveProducts();
   return (
     <>
       <ScreenHeader title="Catálogo" />
@@ -11,11 +14,16 @@ export function CatalogScreen() {
         <div className="tile-grid">
           <Tile to="/catalogo/categorias" icon={<CatalogIcon />} label="Ver por categorías" primary />
         </div>
-        <Section title="Todos los productos">
-          <EmptyState icon={<BoxIcon />} title="Todavía no hay productos registrados">
-            Se podrán registrar desde Administrar.
-          </EmptyState>
-          <StageNotice stage={4}>La lista con fotos, nombre y precio se completa en esta etapa.</StageNotice>
+        <Section title={products?.length ? `Todos los productos (${products.length})` : 'Todos los productos'}>
+          {products === undefined ? (
+            <Loading />
+          ) : products.length === 0 ? (
+            <EmptyState icon={<BoxIcon />} title="Todavía no hay productos registrados">
+              Para probar, carga productos de ejemplo en Administrar › Configuración.
+            </EmptyState>
+          ) : (
+            <ProductList items={products} label="Todos los productos" />
+          )}
         </Section>
       </Screen>
     </>

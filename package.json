@@ -1,7 +1,7 @@
 {
   "name": "catalogo-tienda",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Enciclopedia de productos y calculadora de precios para una tienda. App web instalable (PWA) para iPhone.",
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
   "dependencies": {
     "big.js": "^7.0.1",
     "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3"

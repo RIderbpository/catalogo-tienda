@@ -85,3 +85,27 @@ test('al abrir por primera vez crea la base de datos con las 20 categorías', as
   );
   expect(await count.jsonValue()).toBe(20);
 });
+
+test('con productos de ejemplo: categorías, catálogo y ficha', async ({ page }) => {
+  await page.goto('./#/admin/configuracion');
+  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Se cargaron 10 productos de ejemplo/);
+
+  await page.goto('./#/catalogo/categorias');
+  await expect(page.getByRole('link', { name: /Arroz\s*1 producto/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/pantallas/07-categorias.png', fullPage: true });
+
+  await page.goto('./#/catalogo');
+  await expect(page.getByRole('list', { name: 'Todos los productos' }).getByRole('listitem')).toHaveCount(10);
+  await page.screenshot({ path: 'test-results/pantallas/08-catalogo.png', fullPage: true });
+
+  await page.getByRole('link', { name: /Arroz extra/ }).click();
+  await expect(page.getByLabel('Precio registrado')).toContainText('S/ 12.00');
+  await expect(page.getByRole('region', { name: 'Precios equivalentes' })).toContainText('S/ 0.60');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/pantallas/09-ficha.png' });
+
+  await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Inicio' }).click();
+  await expect(page.getByRole('list', { name: 'Consultados recientemente' })).toContainText('Arroz extra');
+  await page.screenshot({ path: 'test-results/pantallas/10-inicio-con-datos.png', fullPage: true });
+});

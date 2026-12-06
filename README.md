@@ -3,7 +3,7 @@
 Enciclopedia de productos y calculadora de precios para una tienda. Es una **app web instalable (PWA)**:
 se abre en Safari, se añade a la pantalla de inicio del iPhone y funciona sin internet.
 
-Estado: **Etapa 3 de 13 (base de datos y cálculo de precios)**. Ver [CHANGELOG.md](CHANGELOG.md).
+Estado: **Etapa 4 de 13 (catálogo de productos)**. Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Instalar en el iPhone
 

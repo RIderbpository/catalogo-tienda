@@ -101,8 +101,8 @@ describe('rutas', () => {
     expect(mainLabel()).toBe('Página no encontrada');
   });
 
-  it('un producto inexistente muestra un mensaje claro', () => {
+  it('un producto inexistente muestra un mensaje claro', async () => {
     renderAt('/producto/abc');
-    expect(screen.getByText('Producto no encontrado')).toBeTruthy();
+    expect(await screen.findByText('Producto no encontrado')).toBeTruthy();
   });
 });

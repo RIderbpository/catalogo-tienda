@@ -8,7 +8,8 @@ import { DataError } from '../errors';
 import { newId, nowISO, optionalText } from '../util';
 import { normalizeText } from '../../domain/text';
 import { parseDecimal, toStorage } from '../../domain/decimal';
-import { getUnit, type Dimension, type UnitDefinition } from '../../domain/pricing/units';
+import { getUnit, type Dimension } from '../../domain/pricing/units';
+import { customUnitDefinitions } from '../units';
 
 export interface PresentationInput {
   id?: string;
@@ -48,10 +49,6 @@ const ALLOWED_DIMENSIONS: Record<SaleType, Dimension[]> = {
 
 const SALE_TYPE_LABEL: Record<SaleType, string> = { weight: 'por peso', volume: 'por volumen', unit: 'por unidad' };
 
-async function customUnitDefinitions(db: CatalogDB): Promise<UnitDefinition[]> {
-  const units = await db.customUnits.toArray();
-  return units.map((u) => ({ code: u.code, name: u.name, plural: u.plural, symbol: u.symbol, dimension: 'commercial' }));
-}
 
 /** Revisa todos los campos y devuelve los errores juntos, para mostrarlos en el formulario. */
 async function validate(db: CatalogDB, input: ProductInput, exceptId?: string) {

@@ -1,5 +1,23 @@
 # Registro de versiones
 
+## 0.4.0 — Etapa 4: catálogo de productos (2026-12-06)
+
+**Implementado**
+- Categorías: cuadrícula con icono, nombre y número de productos activos.
+- Productos de una categoría, con filtro por subcategoría.
+- Catálogo: lista de todos los productos activos con miniatura, marca, categoría y precio base.
+- Ficha del producto: foto (o icono de su categoría), nombre, marca, categoría, descripción, precio registrado
+  con fecha de actualización, presentaciones con su precio, tabla de precios equivalentes (1 kg … 1 g, o
+  unidad / media docena / docena) que marca los importes redondeados, precio por gramo o mililitro, y datos.
+- Inicio: consultados recientemente, últimos agregados y últimos precios actualizados.
+- Cada consulta de un producto se registra (para "recientes" y "más consultados").
+- Administrar › Configuración: botones para cargar y borrar los 10 productos de ejemplo ficticios.
+- Las pantallas se actualizan solas cuando cambian los datos.
+
+**Pruebas**: 92 pruebas de lógica y pantallas (10 nuevas del catálogo) y 6 de la app compilada.
+
+**Errores conocidos**: todavía no se pueden registrar productos reales ni subir fotos (Etapa 7).
+
 ## 0.3.0 — Etapa 3: base de datos y cálculo de precios (2026-12-06)
 
 **Implementado**

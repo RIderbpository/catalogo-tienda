@@ -56,3 +56,8 @@ export function getDB(): CatalogDB {
   instance ??= new CatalogDB();
   return instance;
 }
+
+/** Solo para pruebas: usa otra base de datos. */
+export function setDB(db: CatalogDB): void {
+  instance = db;
+}
