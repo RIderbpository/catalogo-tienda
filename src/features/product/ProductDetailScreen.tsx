@@ -7,6 +7,10 @@ import { recordProductView, useProductDetail } from '../catalog/data';
 import { equivalentPrices, formatExact, formatMoney, priceLabel, getUnit, DIMENSION_LABEL } from '../../domain/pricing';
 import { formatDate } from '../../app/format';
 import type { SaleType } from '../../db/types';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getDB } from '../../db/database';
+import { Trend } from '../history/ChangeList';
+import { ClockIcon, ChevronRightIcon } from '../../ui/icons';
 
 const SALE_TYPE_LABEL: Record<SaleType, string> = {
   weight: 'Por peso',
@@ -19,6 +23,15 @@ const SALE_TYPE_LABEL: Record<SaleType, string> = {
 export function ProductDetailScreen() {
   const { productId } = useParams();
   const data = useProductDetail(productId);
+  // Último cambio del precio de venta (cualquier presentación), para el acceso al historial.
+  const lastChange = useLiveQuery(
+    async () =>
+      productId
+        ? (await getDB().priceChanges.where('productId').equals(productId).filter((c) => c.kind === 'sale').toArray())
+            .sort((a, b) => b.changedAt.localeCompare(a.changedAt))[0] ?? null
+        : null,
+    [productId],
+  );
 
   // Registra la consulta una sola vez por visita.
   const recorded = useRef<string | undefined>(undefined);
@@ -94,6 +107,23 @@ export function ProductDetailScreen() {
             <small>Actualizado el {formatDate(base.updatedAt)}</small>
           </div>
         )}
+
+        <Link to={`/producto/${product.id}/historial`} className="menu-row history-link">
+          <ClockIcon />
+          <span className="menu-label">
+            Historial de precios
+            <span className="product-row-sub">
+              {lastChange ? (
+                <>
+                  Último cambio el {formatDate(lastChange.changedAt)}: <Trend oldPrice={lastChange.oldPrice} newPrice={lastChange.newPrice} />
+                </>
+              ) : (
+                'Sin cambios desde que se registró'
+              )}
+            </span>
+          </span>
+          <ChevronRightIcon className="chevron" />
+        </Link>
 
         {product.description && <p>{product.description}</p>}
 

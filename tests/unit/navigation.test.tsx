@@ -93,12 +93,13 @@ describe('funciones pendientes', () => {
 
   it('las opciones de administración sin implementar están desactivadas', () => {
     renderAt('/admin');
-    const row = screen.getByText('Historial de precios').closest('.menu-row');
+    const row = screen.getByText('Unidades de medida').closest('.menu-row');
     expect(row?.getAttribute('aria-disabled')).toBe('true');
-    expect(row?.textContent).toContain('Etapa 8');
-    expect(screen.queryByRole('link', { name: /Historial de precios/ })).toBeNull();
-    // Las de la Etapa 7 ya funcionan.
+    expect(row?.textContent).toContain('Etapa 9');
+    expect(screen.queryByRole('link', { name: /Unidades de medida/ })).toBeNull();
+    // Las de las Etapas 7 y 8 ya funcionan.
     expect(screen.getByRole('link', { name: /Nuevo producto/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Historial de precios/ })).toBeTruthy();
   });
 });
 

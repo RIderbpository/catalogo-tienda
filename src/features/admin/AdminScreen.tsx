@@ -18,7 +18,7 @@ export function AdminScreen() {
             <li><MenuRow to="/admin/precios" icon={<TagIcon />} label="Cambiar precios" /></li>
             <li><MenuRow to="/admin/categorias" icon={<CatalogIcon />} label="Categorías" /></li>
             <li><MenuRow to="/admin/inactivos" icon={<EyeOffIcon />} label="Productos inactivos" /></li>
-            <li><MenuRow icon={<ClockIcon />} label="Historial de precios" stage={8} /></li>
+            <li><MenuRow to="/admin/historial" icon={<ClockIcon />} label="Historial de precios" /></li>
             <li><MenuRow icon={<RulerIcon />} label="Unidades de medida" stage={9} /></li>
           </ul>
         </Section>

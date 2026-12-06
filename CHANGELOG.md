@@ -1,5 +1,25 @@
 # Registro de versiones
 
+## 0.8.0 — Etapa 8: historial de precios (2026-12-06)
+
+**Implementado**
+- Historial de cada producto (desde la ficha: «Historial de precios», con el último cambio a la vista):
+  - Resumen: precio actual, número de cambios y variación total desde el registro.
+  - Gráfico de evolución (línea escalonada). Al tocarlo muestra el precio y la fecha del punto más cercano;
+    con teclado se recorre con las flechas.
+  - Lista de cambios del más reciente al más antiguo: precio anterior → nuevo, subida o bajada en soles y
+    porcentaje (con ▲/▼, no solo color), fecha, hora y motivo.
+  - Se elige la presentación (kilo, docena, caja…). El precio de compra solo se ve con el panel de
+    administración abierto.
+- Administrar › Historial de precios: todos los cambios de la tienda con filtros por periodo (7, 30, 90 días
+  o todo), tipo (venta, compra, todos) y producto, y resumen de cambios, subidas y bajadas.
+- El historial no se puede editar ni borrar (solo se borra con el producto, al eliminarlo para siempre).
+
+**Decisión técnica**: gráfico propio en SVG, sin librerías de gráficos (ahorra ~100 KB y funciona sin
+internet). Colores validados para contraste en modo claro y oscuro.
+
+**Pruebas**: 204 pruebas de lógica y pantallas (14 nuevas del historial) y 13 de la app compilada.
+
 ## 0.7.2 — venta por caja, saco y docena (2026-12-06)
 
 **Agregado** (pedido de la tienda)

@@ -16,6 +16,8 @@ import { PriceChangeScreen } from '../features/admin/PriceChangeScreen';
 import { CategoriesAdminScreen } from '../features/admin/CategoriesAdminScreen';
 import { InactiveProductsScreen } from '../features/admin/InactiveProductsScreen';
 import { ChangePinScreen } from '../features/admin/ChangePinScreen';
+import { ProductHistoryScreen } from '../features/history/ProductHistoryScreen';
+import { AdminHistoryScreen } from '../features/history/AdminHistoryScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { BackupScreen } from '../features/backup/BackupScreen';
 import { NotFoundScreen } from '../features/notfound/NotFoundScreen';
@@ -31,6 +33,7 @@ export const routes: RouteObject[] = [
       { path: 'catalogo/categorias', element: <CategoriesScreen /> },
       { path: 'categoria/:categoryId', element: <CategoryProductsScreen /> },
       { path: 'producto/:productId', element: <ProductDetailScreen /> },
+      { path: 'producto/:productId/historial', element: <ProductHistoryScreen /> },
       { path: 'buscar', element: <SearchScreen /> },
       { path: 'calculadora', element: <CalculatorScreen /> },
       { path: 'favoritos', element: <FavoritesScreen /> },
@@ -47,6 +50,7 @@ export const routes: RouteObject[] = [
           { path: 'precio/:productId', element: <PriceChangeScreen /> },
           { path: 'categorias', element: <CategoriesAdminScreen /> },
           { path: 'inactivos', element: <InactiveProductsScreen /> },
+          { path: 'historial', element: <AdminHistoryScreen /> },
           { path: 'pin', element: <ChangePinScreen /> },
           { path: 'configuracion', element: <SettingsScreen /> },
           { path: 'copias', element: <BackupScreen /> },

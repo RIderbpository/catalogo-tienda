@@ -316,3 +316,37 @@ test('formulario: venta por caja (chica, mediana, grande), saco y docena', async
   await expect(page.getByRole('group', { name: 'Presentación 2' }).getByLabel('Nombre')).toHaveValue('Caja grande');
   await page.getByRole('region', { name: 'Precios y presentaciones' }).screenshot({ path: 'test-results/pantallas/18-caja-saco-docena.png' });
 });
+
+test('historial de precios: gráfico, lista y vista general', async ({ page }) => {
+  await loadExamples(page);
+  await page.goto('./#/catalogo');
+  await page.getByRole('link', { name: /Azúcar rubia/ }).click();
+  const productUrl = page.url();
+  const productId = productUrl.split('/producto/')[1]!;
+  for (const [price, reason] of [['5.40', 'Subió el proveedor'], ['5.20', ''], ['5.80', 'Temporada']]) {
+    await page.goto(`./#/admin/precio/${productId}`);
+    await page.getByLabel('Precio nuevo (S/)').fill(price!);
+    if (reason) await page.getByLabel('Motivo').fill(reason);
+    await page.getByRole('button', { name: 'Revisar cambio' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sí, cambiar precio' }).click();
+    await expect(page.getByRole('status')).toContainText(`cambiado a S/ ${price}`);
+  }
+
+  await page.goto(`./#/producto/${productId}`);
+  await expect(page.getByRole('link', { name: /Historial de precios/ })).toContainText('▲ Subió +S/ 0.60');
+  await page.getByRole('link', { name: /Historial de precios/ }).click();
+  const chart = page.getByRole('img', { name: /Evolución del precio de venta/ });
+  await expect(chart).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Lista de cambios' }).getByRole('listitem')).toHaveCount(3);
+  await chart.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  const box = (await chart.boundingBox())!;
+  await chart.click({ position: { x: box.width - 30, y: box.height / 2 } });
+  await expect(page.locator('.chart-tooltip')).toContainText('S/ 5.80');
+  await page.screenshot({ path: 'test-results/pantallas/19-historial-producto.png' });
+
+  await page.goto('./#/admin/historial');
+  await expect(page.getByLabel('Resumen')).toContainText('Cambios3');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/pantallas/20-historial-general.png' });
+});
