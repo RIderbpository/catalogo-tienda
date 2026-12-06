@@ -76,7 +76,6 @@ describe('botón Atrás', () => {
 
 describe('funciones pendientes', () => {
   it.each([
-    ['/calculadora', 6],
     ['/admin', 7],
     ['/admin/copias', 10],
   ])('%s indica que llega en la Etapa %i', (path, stage) => {

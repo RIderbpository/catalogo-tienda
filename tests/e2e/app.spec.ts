@@ -130,3 +130,17 @@ test('buscador: resultados mientras se escribe, con errores de escritura', async
   await box.fill('chocolate');
   await expect(page.getByText('«chocolate» no está registrado')).toBeVisible();
 });
+
+test('calculadora: 350 g de azúcar = S/ 1.75 escribiendo en el teclado', async ({ page }) => {
+  await page.goto('./#/admin/configuracion');
+  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
+  await expect(page.getByRole('status')).toHaveText(/productos de ejemplo/);
+
+  await page.goto('./#/calculadora');
+  await page.getByRole('searchbox').pressSequentially('azucar');
+  await page.getByRole('button', { name: /Azúcar rubia/ }).click();
+  await page.getByRole('textbox', { name: 'Cantidad' }).pressSequentially('350');
+  await expect(page.getByLabel('Resultado')).toContainText('S/ 1.75');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/pantallas/12-calculadora.png' });
+});

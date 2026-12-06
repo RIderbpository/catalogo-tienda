@@ -7,6 +7,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { getDB } from '../../db/database';
 import { customUnitDefinitions } from '../../db/units';
 import type { Category, PriceChange, Presentation, Product } from '../../db/types';
+import { getSettings } from '../../db/repositories/settings';
 
 export interface ProductSummary {
   product: Product;
@@ -176,4 +177,9 @@ export function useSearchableProducts() {
       summary,
     }));
   });
+}
+
+/** Configuración de la app (redondeo, decimales…). */
+export function useSettings() {
+  return useLiveQuery(() => getSettings(getDB()));
 }

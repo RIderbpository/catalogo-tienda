@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router';
 import { EmptyState, Screen, ScreenHeader, Section, StageNotice } from '../../ui/components';
-import { BoxIcon } from '../../ui/icons';
+import { BoxIcon, CalculatorIcon } from '../../ui/icons';
 import { Loading, ProductThumb } from '../catalog/components';
 import { recordProductView, useProductDetail } from '../catalog/data';
 import { equivalentPrices, formatExact, formatMoney, priceLabel, getUnit, DIMENSION_LABEL } from '../../domain/pricing';
@@ -154,10 +154,11 @@ export function ProductDetailScreen() {
           </Section>
         )}
 
-        <StageNotice stage={6}>
-          El botón para calcular cualquier cantidad (por ejemplo 350 g) llega en la Etapa 6. Favoritos llega en la
-          Etapa 9.
-        </StageNotice>
+        <Link to={`/calculadora?producto=${product.id}&desde=ficha`} className="button">
+          <CalculatorIcon /> Calcular otra cantidad
+        </Link>
+
+        <StageNotice stage={9}>El botón para agregar a favoritos llega en la Etapa 9.</StageNotice>
 
         <Section title="Datos">
           <dl className="info-list">

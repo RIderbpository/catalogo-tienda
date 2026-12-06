@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   Dec,
   calculatePrice,
+  compatibleUnits,
   equivalentPrices,
   formatExact,
   formatMoney,
@@ -236,5 +237,25 @@ describe('verificación independiente con números enteros', () => {
         reference(priceCents, baseGrams, grams),
       );
     }
+  });
+});
+
+describe('unidades que ofrece la calculadora', () => {
+  const codes = (base: string, hasDensity = false) =>
+    compatibleUnits(base, { hasDensity }).map((u) => u.code);
+  it('peso: gramos, kilo, medio y cuarto', () => {
+    expect(codes('kg')).toEqual(['g', 'kg', 'half_kg', 'quarter_kg']);
+  });
+  it('volumen: mililitros, litro, medio y cuarto', () => {
+    expect(codes('l')).toEqual(['ml', 'l', 'half_l', 'quarter_l']);
+  });
+  it('con densidad, peso y volumen juntos', () => {
+    expect(codes('l', true)).toEqual(['g', 'kg', 'half_kg', 'quarter_kg', 'ml', 'l', 'half_l', 'quarter_l']);
+  });
+  it('conteo: unidad, media docena y docena', () => {
+    expect(codes('dozen')).toEqual(['unit', 'half_dozen', 'dozen']);
+  });
+  it('presentación comercial: solo la misma', () => {
+    expect(codes('package')).toEqual(['package']);
   });
 });

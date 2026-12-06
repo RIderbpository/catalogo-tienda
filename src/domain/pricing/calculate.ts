@@ -116,3 +116,23 @@ export function calculatePrice(
 
   return { ok: true, exact, charge, wasRounded, unitPrice, unitPriceUnitCode };
 }
+
+/** Orden en que se ofrecen las unidades en la calculadora (las más usadas primero). */
+const CALCULATOR_UNIT_ORDER = ['g', 'kg', 'half_kg', 'quarter_kg', 'ml', 'l', 'half_l', 'quarter_l', 'unit', 'half_dozen', 'dozen'];
+
+/**
+ * Unidades en las que se puede pedir un producto, según la unidad de su precio base.
+ * Peso → g, kg, ½ kg, ¼ kg (y volumen si hay densidad). Conteo → unidad, docena, ½ docena.
+ * Presentación comercial → solo la misma (por ejemplo, 3 paquetes).
+ */
+export function compatibleUnits(
+  baseUnitCode: string,
+  options: { hasDensity?: boolean; customUnits?: readonly UnitDefinition[] } = {},
+): UnitDefinition[] {
+  const base = getUnit(baseUnitCode, options.customUnits);
+  if (!base) return [];
+  if (base.dimension === 'commercial') return [base];
+  return CALCULATOR_UNIT_ORDER.map((code) => getUnit(code)!).filter((unit) =>
+    areUnitsCompatible(base, unit, options.hasDensity ?? false),
+  );
+}

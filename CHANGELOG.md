@@ -1,5 +1,21 @@
 # Registro de versiones
 
+## 0.6.0 — Etapa 6: calculadora automática (2026-12-06)
+
+**Implementado**
+- Pantalla Calculadora: 1) buscar y elegir el producto, 2) escribir la cantidad (teclado numérico, acepta coma
+  o punto), 3) elegir la unidad. El precio aparece al instante, sin botón "Calcular".
+- Solo se ofrecen unidades compatibles con el precio del producto: peso (g, kg, ½ kg, ¼ kg), volumen
+  (ml, L, ½ L, ¼ L), conteo (unidad, ½ docena, docena). Peso ↔ volumen solo si hay densidad registrada.
+- Si el producto tiene varias presentaciones se elige con cuál calcular (por ejemplo, 3 bolsas de 5 kg).
+  Las presentaciones cerradas se calculan por unidades enteras de la presentación.
+- Cantidades rápidas (100 g, 250 g, ½ kg, 1 kg…).
+- El resultado indica si está redondeado y muestra el valor exacto y el precio por gramo, mililitro o unidad.
+- Usa el criterio de redondeo de la configuración.
+- Ficha del producto: botón "Calcular otra cantidad" que abre la calculadora con el producto ya elegido.
+
+**Pruebas**: 140 pruebas de lógica y pantallas (16 nuevas de la calculadora) y 8 de la app compilada.
+
 ## 0.5.0 — Etapa 5: buscador (2026-12-06)
 
 **Implementado**
