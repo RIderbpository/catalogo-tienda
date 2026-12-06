@@ -1,0 +1,23 @@
+/** Categorías iniciales de ejemplo. Se pueden renombrar, reordenar o eliminar. */
+export const SEED_CATEGORIES: { name: string; icon: string }[] = [
+  { name: 'Abarrotes', icon: '🛒' },
+  { name: 'Arroz', icon: '🍚' },
+  { name: 'Azúcar', icon: '🧂' },
+  { name: 'Aceites', icon: '🫒' },
+  { name: 'Harinas', icon: '🌾' },
+  { name: 'Granos y menestras', icon: '🫘' },
+  { name: 'Lácteos', icon: '🥛' },
+  { name: 'Embutidos', icon: '🌭' },
+  { name: 'Carnes', icon: '🥩' },
+  { name: 'Bebidas', icon: '🧃' },
+  { name: 'Gaseosas', icon: '🥤' },
+  { name: 'Golosinas', icon: '🍭' },
+  { name: 'Galletas', icon: '🍪' },
+  { name: 'Conservas', icon: '🥫' },
+  { name: 'Frutas', icon: '🍎' },
+  { name: 'Verduras', icon: '🥕' },
+  { name: 'Productos de limpieza', icon: '🧽' },
+  { name: 'Higiene personal', icon: '🧼' },
+  { name: 'Productos para el hogar', icon: '🏠' },
+  { name: 'Otros', icon: '📦' },
+];

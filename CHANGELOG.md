@@ -1,5 +1,26 @@
 # Registro de versiones
 
+## 0.3.0 — Etapa 3: base de datos y cálculo de precios (2026-12-06)
+
+**Implementado**
+- Módulo de precios (`src/domain/pricing`): unidades de peso, volumen, conteo y comerciales; conversiones;
+  fórmula precio = precio base ÷ cantidad base × cantidad pedida con decimales exactos (big.js); peso ↔ volumen
+  solo con densidad registrada; tres criterios de redondeo; tabla de equivalencias para la ficha; formato S/.
+- Base de datos local en IndexedDB (Dexie), versión 1 del esquema: productos, categorías, presentaciones,
+  unidades personalizadas, historial de precios, favoritos, consultas, fotos y configuración.
+- Reglas de integridad: código interno único, categorías sin nombres repetidos, aviso de producto duplicado,
+  validación por casilla, cambio de precio + historial en una sola transacción, categorías con productos no se
+  borran, desactivar/reactivar, borrado definitivo que limpia todo lo relacionado.
+- Las 20 categorías de ejemplo se cargan solas la primera vez.
+- 10 productos FICTICIOS de prueba, marcados "(EJEMPLO)", que se cargan y se borran en bloque
+  (el botón para usarlos llega con Configuración, Etapa 9).
+- La app pide a Safari almacenamiento persistente para que no borre los datos.
+
+**Pruebas**: 82 pruebas de lógica (46 de precios, incluida una comparación con un cálculo independiente en
+2,000 combinaciones, 19 de base de datos y 17 de navegación) y 5 de la app compilada.
+
+**Errores conocidos**: ninguno nuevo. Las pantallas todavía no muestran datos: eso empieza en la Etapa 4.
+
 ## 0.2.0 — Etapa 2: interfaz y navegación (2026-12-06)
 
 **Implementado**

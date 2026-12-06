@@ -65,3 +65,23 @@ test('funciona sin internet después de la primera visita', async ({ page, conte
   await expect.poll(() => mainLabel(page)).toBe('Calculadora');
   await context.setOffline(false);
 });
+
+test('al abrir por primera vez crea la base de datos con las 20 categorías', async ({ page }) => {
+  await page.goto('./');
+  const count = await page.waitForFunction(
+    () =>
+      new Promise<number>((resolve) => {
+        const req = indexedDB.open('mi-catalogo');
+        req.onsuccess = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('categories')) return resolve(0);
+          const countReq = db.transaction('categories').objectStore('categories').count();
+          countReq.onsuccess = () => resolve(countReq.result);
+        };
+        req.onerror = () => resolve(0);
+      }).then((n) => (n === 20 ? n : false)),
+    undefined,
+    { timeout: 10_000 },
+  );
+  expect(await count.jsonValue()).toBe(20);
+});

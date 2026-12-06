@@ -3,7 +3,7 @@
 Enciclopedia de productos y calculadora de precios para una tienda. Es una **app web instalable (PWA)**:
 se abre en Safari, se añade a la pantalla de inicio del iPhone y funciona sin internet.
 
-Estado: **Etapa 2 de 13 (interfaz y navegación)**. Ver [CHANGELOG.md](CHANGELOG.md).
+Estado: **Etapa 3 de 13 (base de datos y cálculo de precios)**. Ver [CHANGELOG.md](CHANGELOG.md).
 
 ## Instalar en el iPhone
 
@@ -30,14 +30,16 @@ Cada cambio en `main` se prueba y se publica solo en GitHub Pages (`.github/work
 
 ## Tecnologías
 
-TypeScript, React, Vite, vite-plugin-pwa (modo sin conexión) y React Router. Las siguientes etapas agregan
-IndexedDB (Dexie) para los datos, big.js para cálculos exactos y Fuse.js para la búsqueda.
+TypeScript, React, Vite, vite-plugin-pwa (modo sin conexión), React Router, IndexedDB con Dexie (datos en el
+iPhone) y big.js (cálculos exactos). La Etapa 5 agrega Fuse.js para la búsqueda.
 
 ## Estructura
 
 ```
 src/app/        arranque, rutas, pestañas, etapas
 src/ui/         sistema de diseño: colores, iconos, componentes
+src/domain/     lógica pura: precios, unidades, redondeo, texto
+src/db/         base de datos, reglas de integridad, datos iniciales
 src/features/   una carpeta por pantalla
 tests/unit/     pruebas de navegación y lógica
 tests/e2e/      pruebas de la app compilada (instalación, sin internet)
