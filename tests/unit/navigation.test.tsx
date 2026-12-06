@@ -76,7 +76,6 @@ describe('botón Atrás', () => {
 
 describe('funciones pendientes', () => {
   it.each([
-    ['/buscar', 5],
     ['/calculadora', 6],
     ['/admin', 7],
     ['/admin/copias', 10],

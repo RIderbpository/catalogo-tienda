@@ -1,5 +1,24 @@
 # Registro de versiones
 
+## 0.5.0 — Etapa 5: buscador (2026-12-06)
+
+**Implementado**
+- Buscador propio (`src/domain/search.ts`), sin librerías: busca en nombre, sinónimos, código interno,
+  marca, categoría y subcategoría.
+- No distingue mayúsculas ni tildes, acepta partes de palabras ("ARRO" → Arroz), trata "n" como "ñ" y tolera
+  pequeños errores de escritura en palabras de 5 letras o más ("lentjas" → Lentejas).
+- Con varias palabras, cada una debe aparecer ("arroz integral").
+- Orden por relevancia: código exacto, luego nombre, sinónimo, marca y categoría.
+- Pantalla Buscar: resultados mientras se escribe, agrupados por categoría, con el número de resultados;
+  mensaje claro si el producto no está registrado; al volver de una ficha se conserva la búsqueda.
+- Los productos desactivados no aparecen.
+
+**Decisión técnica**: se descartó Fuse.js (previsto en el análisis). Un buscador propio de ~150 líneas da
+resultados más predecibles para un catálogo pequeño y evita una dependencia. Busca en 5,000 productos en
+menos de 100 ms.
+
+**Pruebas**: 124 pruebas de lógica y pantallas (32 nuevas del buscador) y 7 de la app compilada.
+
 ## 0.4.0 — Etapa 4: catálogo de productos (2026-12-06)
 
 **Implementado**

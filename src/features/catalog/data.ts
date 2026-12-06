@@ -157,3 +157,23 @@ export function usePhotoUrl(photoId: string | undefined): string | undefined {
   }, [photo]);
   return url;
 }
+
+/** Todos los productos activos con su categoría, para el buscador. Se actualiza solo. */
+export function useSearchableProducts() {
+  return useLiveQuery(async () => {
+    const db = getDB();
+    const products = (await db.products.toArray()).filter((p) => p.status === 'active');
+    const categories = new Map((await db.categories.toArray()).map((c) => [c.id, c]));
+    const summaries = await summarize(products);
+    return summaries.map((summary) => ({
+      id: summary.product.id,
+      name: summary.product.name,
+      synonyms: summary.product.synonyms,
+      code: summary.product.code,
+      brand: summary.product.brand,
+      categoryName: summary.category?.name,
+      subcategoryName: summary.product.subcategoryId ? categories.get(summary.product.subcategoryId)?.name : undefined,
+      summary,
+    }));
+  });
+}

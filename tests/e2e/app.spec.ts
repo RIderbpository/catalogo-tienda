@@ -107,5 +107,26 @@ test('con productos de ejemplo: categorías, catálogo y ficha', async ({ page }
 
   await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Inicio' }).click();
   await expect(page.getByRole('list', { name: 'Consultados recientemente' })).toContainText('Arroz extra');
+  await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/pantallas/10-inicio-con-datos.png', fullPage: true });
+});
+
+test('buscador: resultados mientras se escribe, con errores de escritura', async ({ page }) => {
+  await page.goto('./#/admin/configuracion');
+  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
+  await expect(page.getByRole('status')).toHaveText(/productos de ejemplo/);
+
+  await page.goto('./#/');
+  await page.getByRole('button', { name: /Buscar producto/ }).click();
+  const box = page.getByRole('searchbox');
+  await box.pressSequentially('ARRO');
+  await expect(page.getByText('1 producto encontrado')).toBeVisible();
+  await box.fill('lentjas');
+  await expect(page.getByRole('link', { name: /Lentejas/ })).toBeVisible();
+  await box.fill('e');
+  await expect(page.getByText(/productos encontrados/)).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/pantallas/11-buscar.png' });
+  await box.fill('chocolate');
+  await expect(page.getByText('«chocolate» no está registrado')).toBeVisible();
 });
