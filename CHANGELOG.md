@@ -25,7 +25,8 @@
 inactivos) y 10 de la app compilada (incluye subir una foto real y comprobar que se reduce).
 
 **Corregido**: en el formulario, las casillas de dos columnas desbordaban el ancho del iPhone (detectado por
-las pruebas automáticas).
+las pruebas automáticas). Las fotos se guardan como bytes (ArrayBuffer) y no como Blob, porque Safari en
+navegación privada no permite guardar Blob en la base de datos (detectado en la prueba con WebKit).
 
 ## 0.6.0 — Etapa 6: calculadora automática (2026-12-06)
 

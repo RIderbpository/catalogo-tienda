@@ -152,7 +152,7 @@ export function usePhotoUrl(photoId: string | undefined): string | undefined {
       setUrl(undefined);
       return;
     }
-    const objectUrl = URL.createObjectURL(photo.blob);
+    const objectUrl = URL.createObjectURL(new Blob([photo.data], { type: photo.mimeType }));
     setUrl(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [photo]);

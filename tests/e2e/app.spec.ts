@@ -235,8 +235,8 @@ test('administración: PIN, producto nuevo con foto y cambio de precio', async (
         open.onsuccess = () => {
           const req = open.result.transaction('photos').objectStore('photos').getAll();
           req.onsuccess = () => {
-            const [p] = req.result as { blob: Blob }[];
-            resolve({ type: p!.blob.type, size: p!.blob.size });
+            const [p] = req.result as { data: ArrayBuffer; mimeType: string }[];
+            resolve({ type: p!.mimeType, size: p!.data.byteLength });
             open.result.close();
           };
         };

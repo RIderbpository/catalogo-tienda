@@ -3,7 +3,8 @@ import { newId, nowISO } from '../util';
 
 export async function savePhoto(db: CatalogDB, blob: Blob): Promise<string> {
   const id = newId();
-  await db.photos.add({ id, blob, mimeType: blob.type || 'image/jpeg', createdAt: nowISO() });
+  const data = await blob.arrayBuffer();
+  await db.photos.add({ id, data, mimeType: blob.type || 'image/jpeg', createdAt: nowISO() });
   return id;
 }
 

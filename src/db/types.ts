@@ -113,7 +113,11 @@ export interface ProductView {
 
 export interface Photo {
   id: string;
-  blob: Blob;
+  /**
+   * Bytes de la imagen (JPEG). Se guardan como ArrayBuffer y no como Blob: Safari en algunos modos
+   * (navegación privada) no permite guardar Blob en IndexedDB.
+   */
+  data: ArrayBuffer;
   mimeType: string;
   createdAt: ISODate;
 }

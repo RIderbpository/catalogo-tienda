@@ -31,6 +31,13 @@ jobs:
       - run: npx playwright install --with-deps webkit
       # Pantallas probadas con el motor de Safari, simulando un iPhone.
       - run: npx playwright test --project=webkit
+      - name: Guardar capturas y detalles si una prueba falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-pruebas
+          path: test-results/
+          retention-days: 7
 
   deploy:
     if: github.event_name != 'pull_request'
