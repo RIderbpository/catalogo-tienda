@@ -206,3 +206,34 @@ export function useCategoryTree() {
       .map((category): CategoryNode => ({ category, subcategories: all.filter((c) => c.parentId === category.id) }));
   });
 }
+
+export function useIsFavorite(productId: string | undefined) {
+  return useLiveQuery(async () => (productId ? !!(await getDB().favorites.get(productId)) : false), [productId]);
+}
+
+/** Favoritos activos, del último agregado al primero. */
+export function useFavorites() {
+  return useLiveQuery(async () => {
+    const db = getDB();
+    const favorites = await db.favorites.orderBy('addedAt').reverse().toArray();
+    const products = (await db.products.bulkGet(favorites.map((f) => f.productId))).filter(
+      (p): p is Product => !!p && p.status === 'active',
+    );
+    return summarize(products);
+  });
+}
+
+/** Productos más consultados, con el número de consultas. */
+export function useMostViewed(limit = 10) {
+  return useLiveQuery(async () => {
+    const db = getDB();
+    const views = await db.productViews.orderBy('count').reverse().toArray();
+    const products = await db.products.bulkGet(views.map((v) => v.productId));
+    const active = views
+      .map((v, i) => ({ view: v, product: products[i] }))
+      .filter((x): x is { view: typeof x.view; product: Product } => !!x.product && x.product.status === 'active')
+      .slice(0, limit);
+    const summaries = await summarize(active.map((x) => x.product));
+    return summaries.map((summary, i) => ({ summary, count: active[i]!.view.count }));
+  }, [limit]);
+}

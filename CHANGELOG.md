@@ -1,5 +1,23 @@
 # Registro de versiones
 
+## 0.9.0 — Etapa 9: favoritos y configuración (2026-12-06)
+
+**Implementado**
+- Favoritos: botón «Agregar a favoritos» en la ficha de cada producto. La pestaña Favoritos muestra los
+  favoritos (del último agregado al primero) y los 10 productos más consultados con su número de consultas.
+- Configuración (Administrar › Configuración):
+  - Nombre y logotipo de la tienda (se muestran en Inicio).
+  - Redondeo del precio a cobrar (céntimo, 10 céntimos, 10 céntimos hacia arriba); lo usan la calculadora
+    y los precios equivalentes de la ficha.
+  - Decimales del precio por gramo o mililitro.
+  - Minutos sin uso antes de cerrar Administrar.
+  - Apariencia: automática, clara u oscura.
+  - Borrar los ejemplos ahora pide confirmación con una ventana de la app.
+- Unidades de medida propias (fardo, tira, atado…): crear y eliminar (no se elimina si alguna presentación
+  la usa). Aparecen en el formulario de producto.
+
+**Pruebas**: 213 pruebas de lógica y pantallas (10 nuevas) y 14 de la app compilada.
+
 ## 0.8.0 — Etapa 8: historial de precios (2026-12-06)
 
 **Implementado**

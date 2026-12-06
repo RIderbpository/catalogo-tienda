@@ -1,7 +1,7 @@
 {
   "name": "catalogo-tienda",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Enciclopedia de productos y calculadora de precios para una tienda. App web instalable (PWA) para iPhone.",
   "type": "module",
   "scripts": {

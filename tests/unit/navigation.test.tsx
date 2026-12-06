@@ -82,7 +82,6 @@ describe('botón Atrás', () => {
 
 describe('funciones pendientes', () => {
   it.each([
-    ['/favoritos', 9],
     ['/admin/copias', 10],
   ])('%s indica que llega en la Etapa %i', (path, stage) => {
     renderAt(path);
@@ -91,15 +90,12 @@ describe('funciones pendientes', () => {
     expect(notice.textContent).toContain(`Etapa ${stage}`);
   });
 
-  it('las opciones de administración sin implementar están desactivadas', () => {
+  it('todas las opciones de administración de las Etapas 7 a 9 están disponibles', () => {
     renderAt('/admin');
-    const row = screen.getByText('Unidades de medida').closest('.menu-row');
-    expect(row?.getAttribute('aria-disabled')).toBe('true');
-    expect(row?.textContent).toContain('Etapa 9');
-    expect(screen.queryByRole('link', { name: /Unidades de medida/ })).toBeNull();
-    // Las de las Etapas 7 y 8 ya funcionan.
-    expect(screen.getByRole('link', { name: /Nuevo producto/ })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Historial de precios/ })).toBeTruthy();
+    for (const name of ['Nuevo producto', 'Cambiar precios', 'Categorías', 'Productos inactivos', 'Historial de precios', 'Unidades de medida', 'Configuración', 'Cambiar PIN']) {
+      expect(screen.getByRole('link', { name: new RegExp(name) })).toBeTruthy();
+    }
+    expect(document.querySelectorAll('.menu-row.disabled')).toHaveLength(0);
   });
 });
 

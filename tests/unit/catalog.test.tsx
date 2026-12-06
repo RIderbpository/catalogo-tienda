@@ -148,7 +148,8 @@ describe('datos de ejemplo desde Configuración', () => {
     window.confirm = () => true;
     adminSession.unlock(5);
     renderAt('/admin/configuracion');
-    fireEvent.click(screen.getByRole('button', { name: 'Borrar productos de ejemplo' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Borrar productos de ejemplo' }));
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Borrar' }));
     expect((await screen.findByRole('status')).textContent).toBe('Se borraron 10 productos de ejemplo.');
     fireEvent.click(screen.getByRole('button', { name: 'Cargar productos de ejemplo' }));
     await expect.poll(() => screen.getByRole('status').textContent).toBe('Se cargaron 10 productos de ejemplo.');

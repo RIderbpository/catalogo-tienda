@@ -16,6 +16,7 @@ import { PriceChangeScreen } from '../features/admin/PriceChangeScreen';
 import { CategoriesAdminScreen } from '../features/admin/CategoriesAdminScreen';
 import { InactiveProductsScreen } from '../features/admin/InactiveProductsScreen';
 import { ChangePinScreen } from '../features/admin/ChangePinScreen';
+import { UnitsScreen } from '../features/admin/UnitsScreen';
 import { ProductHistoryScreen } from '../features/history/ProductHistoryScreen';
 import { AdminHistoryScreen } from '../features/history/AdminHistoryScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
           { path: 'categorias', element: <CategoriesAdminScreen /> },
           { path: 'inactivos', element: <InactiveProductsScreen /> },
           { path: 'historial', element: <AdminHistoryScreen /> },
+          { path: 'unidades', element: <UnitsScreen /> },
           { path: 'pin', element: <ChangePinScreen /> },
           { path: 'configuracion', element: <SettingsScreen /> },
           { path: 'copias', element: <BackupScreen /> },

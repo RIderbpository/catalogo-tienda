@@ -1236,3 +1236,13 @@ fieldset.presentation-card {
   display: flex;
   flex-direction: column;
 }
+
+.button.favorite.on {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.button.favorite.on svg {
+  color: var(--color-accent);
+}

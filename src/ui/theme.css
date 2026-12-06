@@ -35,8 +35,9 @@
   color-scheme: light dark;
 }
 
+/* Modo oscuro: automático (según el iPhone) salvo que en Configuración se elija claro u oscuro. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --color-primary: #b5c77a;
     --color-primary-soft: #2e351c;
     --color-on-primary: #15180c;
@@ -53,6 +54,32 @@
     --color-chart-line: #c98a2e;   /* paso propio para modo oscuro, validado */
     --shadow-card: none;
   }
+}
+
+:root[data-theme='dark'] {
+  --color-primary: #b5c77a;
+  --color-primary-soft: #2e351c;
+  --color-on-primary: #15180c;
+  --color-accent: #f0b453;
+  --color-accent-soft: #3a2c12;
+  --color-bg: #121410;
+  --color-surface: #1d2019;
+  --color-text: #f1f1ea;
+  --color-text-muted: #b2b5a8;
+  --color-border: #34382c;
+  --color-danger: #ff8a80;
+  --color-info-bg: #1b2636;
+  --color-info-text: #b9d2f2;
+  --color-chart-line: #c98a2e;   /* paso propio para modo oscuro, validado */
+  --shadow-card: none;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 *,

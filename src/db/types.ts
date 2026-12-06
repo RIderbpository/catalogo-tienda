@@ -134,6 +134,8 @@ export interface Settings {
   adminLockMinutes: number;
   /** Huella del PIN de administración (nunca el PIN). Vacío hasta que se crea. */
   pin?: PinHash;
+  /** Apariencia: automática (según el iPhone), clara u oscura. */
+  theme?: 'auto' | 'light' | 'dark';
   categoriesSeeded: boolean;
   /** Última copia de seguridad, para recordar hacer otra. */
   lastBackupAt?: ISODate;

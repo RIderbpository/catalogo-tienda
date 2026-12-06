@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router';
-import { EmptyState, Screen, ScreenHeader, Section, StageNotice } from '../../ui/components';
+import { EmptyState, Screen, ScreenHeader, Section } from '../../ui/components';
+import { FavoriteButton } from '../favorites/FavoriteButton';
 import { BoxIcon, CalculatorIcon } from '../../ui/icons';
 import { Loading, ProductThumb } from '../catalog/components';
-import { recordProductView, useProductDetail } from '../catalog/data';
+import { recordProductView, useProductDetail, useSettings } from '../catalog/data';
 import { equivalentPrices, formatExact, formatMoney, priceLabel, getUnit, DIMENSION_LABEL } from '../../domain/pricing';
 import { formatDate } from '../../app/format';
 import type { SaleType } from '../../db/types';
@@ -23,6 +24,7 @@ const SALE_TYPE_LABEL: Record<SaleType, string> = {
 export function ProductDetailScreen() {
   const { productId } = useParams();
   const data = useProductDetail(productId);
+  const settings = useSettings();
   // Último cambio del precio de venta (cualquier presentación), para el acceso al historial.
   const lastChange = useLiveQuery(
     async () =>
@@ -77,7 +79,7 @@ export function ProductDetailScreen() {
           quantity: base.quantity,
           unitCode: base.unitCode,
           densityGPerMl: product.densityGPerMl,
-        })
+        }, settings?.rounding)
       : [];
   const unitPrice = equivalents[0]?.result;
   const baseUnit = base ? getUnit(base.unitCode, customUnits) : undefined;
@@ -179,7 +181,7 @@ export function ProductDetailScreen() {
             </table>
             {unitPrice && baseUnit && baseUnit.dimension !== 'count' && (
               <p className="per">
-                Precio por {baseUnit.dimension === 'mass' ? 'gramo' : 'mililitro'}: {formatMoney(unitPrice.unitPrice, 4)}
+                Precio por {baseUnit.dimension === 'mass' ? 'gramo' : 'mililitro'}: {formatMoney(unitPrice.unitPrice, settings?.unitPriceDecimals ?? 4)}
               </p>
             )}
           </Section>
@@ -198,7 +200,7 @@ export function ProductDetailScreen() {
           </Link>
         </div>
 
-        <StageNotice stage={9}>El botón para agregar a favoritos llega en la Etapa 9.</StageNotice>
+        <FavoriteButton productId={product.id} />
 
         <Section title="Datos">
           <dl className="info-list">

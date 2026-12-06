@@ -5,20 +5,22 @@ import { DEFAULT_STORE_NAME } from '../../app/appInfo';
 import { formatDate } from '../../app/format';
 import { formatMoney, toDecimal } from '../../domain/pricing';
 import { ProductList, ProductThumb } from '../catalog/components';
-import { useRecentPriceChanges, useRecentlyAdded, useRecentlyViewed } from '../catalog/data';
+import { usePhotoUrl, useRecentPriceChanges, useRecentlyAdded, useRecentlyViewed, useSettings } from '../catalog/data';
 
 /** Pantalla de inicio: buscador destacado, accesos directos y actividad reciente. */
 export function HomeScreen() {
   const viewed = useRecentlyViewed();
   const added = useRecentlyAdded();
   const changes = useRecentPriceChanges();
+  const settings = useSettings();
+  const logoUrl = usePhotoUrl(settings?.logoPhotoId);
 
   return (
     <Screen label="Inicio">
       <div className="store-hero" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-        <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
+        <img src={logoUrl ?? `${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" />
         <div>
-          <h1>{DEFAULT_STORE_NAME}</h1>
+          <h1>{settings?.storeName ?? DEFAULT_STORE_NAME}</h1>
           <p>Catálogo y precios de la tienda</p>
         </div>
       </div>

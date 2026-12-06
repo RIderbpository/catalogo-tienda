@@ -355,3 +355,46 @@ test('historial de precios: gráfico, lista y vista general', async ({ page }) =
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/pantallas/20-historial-general.png' });
 });
+
+test('favoritos, configuración (nombre, logotipo, tema) y unidades propias', async ({ page }) => {
+  test.setTimeout(60_000);
+  await loadExamples(page);
+
+  // Favorito desde la ficha.
+  await page.goto('./#/catalogo');
+  await page.getByRole('link', { name: /Huevos/ }).click();
+  await page.getByRole('button', { name: 'Agregar a favoritos' }).click();
+  await expect(page.getByRole('button', { name: 'En favoritos' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Favoritos' }).click();
+  await expect(page.getByRole('list', { name: 'Mis favoritos' })).toContainText('Huevos (EJEMPLO)');
+  await expect(page.getByRole('list', { name: 'Más consultados' })).toContainText('1 consulta');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/pantallas/21-favoritos.png' });
+
+  // Configuración: se navega tocando (el panel sigue abierto).
+  await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Administrar' }).click();
+  await page.getByRole('link', { name: 'Configuración' }).click();
+  await page.getByLabel('Nombre de la tienda').fill('Bodega de Prueba');
+  await page.getByRole('button', { name: 'Guardar nombre' }).click();
+  await expect(page.getByRole('status')).toHaveText('Nombre guardado: «Bodega de Prueba».');
+  await page.getByLabel('Elegir logotipo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: testPng(600, 600) });
+  await expect(page.getByRole('img', { name: 'Logotipo de la tienda' })).toBeVisible();
+  await page.getByRole('button', { name: 'Oscuro' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/pantallas/22-configuracion.png' });
+
+  // Unidad propia.
+  await page.getByRole('button', { name: 'Atrás' }).click();
+  await page.getByRole('link', { name: 'Unidades de medida' }).click();
+  await page.getByLabel('Nueva unidad (en singular)').fill('fardo');
+  await page.getByRole('button', { name: 'Crear unidad' }).click();
+  await expect(page.getByRole('list', { name: 'Unidades propias' })).toContainText('fardo');
+
+  // Inicio con el nombre y el logotipo nuevos, en modo oscuro.
+  await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Inicio' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Bodega de Prueba' })).toBeVisible();
+  expect(await page.locator('.store-hero img').getAttribute('src')).toMatch(/^blob:/);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/pantallas/23-inicio-oscuro.png' });
+});

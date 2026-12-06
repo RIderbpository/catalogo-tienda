@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { useSettings } from '../features/catalog/data';
 import { CalculatorIcon, CatalogIcon, HomeIcon, LockIcon, StarIcon } from '../ui/icons';
 
 /** Pestañas principales. Reúnen las 10 secciones de la app en 5 accesos. */
@@ -12,6 +14,12 @@ const TABS = [
 
 /** Estructura común: contenido de la pantalla actual y barra de pestañas fija abajo. */
 export function AppShell() {
+  // Apariencia elegida en Configuración (claro, oscuro o automático).
+  const theme = useSettings()?.theme ?? 'auto';
+  useEffect(() => {
+    if (theme === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+  }, [theme]);
   return (
     <div className="app-shell">
       <Outlet />
