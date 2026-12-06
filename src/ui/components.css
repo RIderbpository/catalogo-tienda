@@ -718,23 +718,29 @@
 }
 
 /* Ventana de confirmación */
+/* La ventana se coloca arriba, dentro de la zona visible sobre el teclado del iPhone
+   (--vv-height y --vv-top los actualiza Dialog.tsx). Así la casilla nunca queda tapada
+   y Safari no necesita desplazar la pantalla. */
 .dialog-backdrop {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100dvh);
   z-index: 50;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
-  padding: var(--space-4);
-  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-4)
+    calc(var(--space-4) + env(safe-area-inset-bottom));
   background: rgb(0 0 0 / 45%);
 }
 
 .dialog {
   width: 100%;
   max-width: 480px;
-  max-height: 85vh;
-  overflow-y: auto;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -880,7 +886,8 @@
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-  font-size: 1.05rem;
+  /* 16px o más evita que Safari haga zoom y desplace la pantalla al escribir */
+  font-size: max(16px, 1.05rem);
 }
 
 .field textarea {

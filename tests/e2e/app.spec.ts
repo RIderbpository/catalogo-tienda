@@ -276,3 +276,29 @@ test('administración: el PIN incorrecto no abre el panel', async ({ page }) => 
   await page.keyboard.press('Enter');
   await expect.poll(() => mainLabel(page)).toBe('Administrar');
 });
+
+test('ventana de categoría: la casilla queda arriba, visible, y el fondo no se desplaza', async ({ page }) => {
+  await page.goto('./#/admin/categorias');
+  await createPin(page);
+  // Abre la ventana desde una categoría de más abajo, con la pantalla desplazada.
+  const addSub = page.getByRole('button', { name: /^Agregar subcategoría a / }).last();
+  await addSub.scrollIntoViewIfNeeded();
+  const scrollAtOpen = await page.evaluate(() => window.scrollY);
+  expect(scrollAtOpen).toBeGreaterThan(0);
+  await addSub.click();
+  const input = page.getByRole('dialog').getByLabel('Nombre');
+  await input.click();
+  await input.pressSequentially('Mascotas');
+  await expect(input).toHaveValue('Mascotas');
+  const box = (await input.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  // La casilla está en la mitad superior: el teclado del iPhone no la tapa.
+  expect(box.y + box.height).toBeLessThan(viewport.height / 2);
+  expect(await page.evaluate(() => document.body.style.position)).toBe('fixed');
+  // El texto está dentro de la casilla (con 16 px o más Safari no hace zoom).
+  expect(await input.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  await page.screenshot({ path: 'test-results/pantallas/17-nueva-categoria.png' });
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
+  expect(await page.evaluate(() => document.body.style.position)).toBe('');
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollAtOpen);
+});

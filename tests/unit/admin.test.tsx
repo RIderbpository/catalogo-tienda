@@ -362,6 +362,18 @@ describe('categorías', () => {
     expect((await db.categories.filter((c) => c.name === 'Chupetes').first())?.parentId).toBe(created?.id);
   });
 
+  it('al escribir en la ventana el cursor se queda en la casilla', async () => {
+    renderAt('/admin/categorias');
+    fireEvent.click(await screen.findByRole('button', { name: 'Nueva categoría' }));
+    const input = within(await screen.findByRole('dialog')).getByLabelText('Nombre');
+    input.focus();
+    for (const text of ['M', 'Ma', 'Mas']) {
+      fireEvent.change(input, { target: { value: text } });
+      expect(document.activeElement).toBe(input);
+    }
+    expect(document.body.style.position).toBe('fixed');
+  });
+
   it('no permite nombres repetidos', async () => {
     renderAt('/admin/categorias');
     fireEvent.click(await screen.findByRole('button', { name: 'Nueva categoría' }));

@@ -1,5 +1,12 @@
 # Registro de versiones
 
+## 0.7.1 — corrección (2026-12-06)
+
+**Corregido** (reportado en el iPhone): al escribir en una ventana (por ejemplo, «Nueva categoría») el cursor
+salía de la casilla y las letras aparecían abajo. Causa: la ventana volvía a enfocar el botón «Cancelar»
+después de cada tecla. Además, ahora la ventana se muestra arriba, sobre el teclado, y la pantalla de fondo
+queda inmóvil mientras está abierta. Todas las casillas usan letra de 16 px o más para que Safari no haga zoom.
+
 ## 0.7.0 — Etapa 7: administración (2026-12-06)
 
 **Implementado**
