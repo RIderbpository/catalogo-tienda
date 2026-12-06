@@ -1,5 +1,32 @@
 # Registro de versiones
 
+## 0.7.0 — Etapa 7: administración (2026-12-06)
+
+**Implementado**
+- PIN de administración de 4 a 6 números. La primera vez se crea (escribiéndolo dos veces). Se guarda solo
+  su huella (PBKDF2-SHA-256, 210,000 repeticiones, sal aleatoria), nunca el PIN. Teclado numérico grande.
+- Todo /admin pide el PIN. El panel se cierra solo tras 5 minutos sin uso, al cerrar la app o con «Cerrar panel».
+  Tras 5 PIN incorrectos hay que esperar 30 segundos. Se puede cambiar el PIN (pide el actual).
+- Nuevo producto y edición: nombre, marca, categoría y subcategoría, código interno (único), otros nombres,
+  descripción, foto (cámara o galería; se reduce a 1024 px en JPEG), tipo de venta, densidad y una o varias
+  presentaciones con su unidad, cantidad, precio de venta y de compra. Errores marcados en cada casilla y aviso
+  si ya existe un producto con el mismo nombre y marca.
+- Los precios guardados no se editan en el formulario: se cambian en «Cambiar precio», que muestra precio
+  anterior → nuevo, diferencia y porcentaje, pide confirmación, avisa si el cambio es grande (30 % o más)
+  y guarda cada cambio con su motivo (el historial se muestra en la Etapa 8).
+- Categorías: crear (con icono), subcategorías, cambiar nombre o icono, ordenar con flechas y eliminar
+  (si tiene productos, primero se mueven a otra categoría).
+- Productos inactivos: desactivar (sale del catálogo, conserva sus datos), reactivar y borrar para siempre
+  escribiendo ELIMINAR.
+- Ficha del producto: botones «Editar» y «Cambiar precio».
+- Ventanas de confirmación propias de la app.
+
+**Pruebas**: 184 pruebas de lógica y pantallas (44 nuevas: PIN, bloqueo, formularios, precios, categorías,
+inactivos) y 10 de la app compilada (incluye subir una foto real y comprobar que se reduce).
+
+**Corregido**: en el formulario, las casillas de dos columnas desbordaban el ancho del iPhone (detectado por
+las pruebas automáticas).
+
 ## 0.6.0 — Etapa 6: calculadora automática (2026-12-06)
 
 **Implementado**

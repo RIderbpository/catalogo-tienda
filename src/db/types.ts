@@ -9,6 +9,7 @@
  * - Los campos opcionales no impiden registrar un producto.
  */
 import type { RoundingMode } from '../domain/pricing/rounding';
+import type { PinHash } from '../services/security';
 
 export type ISODate = string;
 export type DecimalText = string;
@@ -126,6 +127,8 @@ export interface Settings {
   rounding: RoundingMode;
   unitPriceDecimals: number;
   adminLockMinutes: number;
+  /** Huella del PIN de administración (nunca el PIN). Vacío hasta que se crea. */
+  pin?: PinHash;
   categoriesSeeded: boolean;
   /** Última copia de seguridad, para recordar hacer otra. */
   lastBackupAt?: ISODate;

@@ -183,3 +183,26 @@ export function useSearchableProducts() {
 export function useSettings() {
   return useLiveQuery(() => getSettings(getDB()));
 }
+
+/** Productos de administración (activos o desactivados), en orden alfabético. */
+export function useProductsByStatus(status: Product['status']) {
+  return useLiveQuery(async () => {
+    const products = await getDB().products.where('status').equals(status).toArray();
+    return (await summarize(products)).sort(byName);
+  }, [status]);
+}
+
+export interface CategoryNode {
+  category: Category;
+  subcategories: Category[];
+}
+
+/** Categorías principales con sus subcategorías, en el orden elegido. */
+export function useCategoryTree() {
+  return useLiveQuery(async () => {
+    const all = await getDB().categories.orderBy('sortOrder').toArray();
+    return all
+      .filter((c) => !c.parentId)
+      .map((category): CategoryNode => ({ category, subcategories: all.filter((c) => c.parentId === category.id) }));
+  });
+}

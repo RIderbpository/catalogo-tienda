@@ -158,6 +158,15 @@ export function ProductDetailScreen() {
           <CalculatorIcon /> Calcular otra cantidad
         </Link>
 
+        <div className="row-actions">
+          <Link to={`/admin/producto/${product.id}`} className="button secondary small">
+            Editar
+          </Link>
+          <Link to={`/admin/precio/${product.id}`} className="button secondary small">
+            Cambiar precio
+          </Link>
+        </div>
+
         <StageNotice stage={9}>El botón para agregar a favoritos llega en la Etapa 9.</StageNotice>
 
         <Section title="Datos">

@@ -56,7 +56,7 @@ export function SettingsScreen() {
         </Section>
 
         <StageNotice stage={9}>
-          Nombre y logotipo de la tienda, criterio de redondeo, cambio de PIN y preferencias de visualización.
+          Nombre y logotipo de la tienda, criterio de redondeo, tiempo de bloqueo y preferencias de visualización.
         </StageNotice>
       </Screen>
     </>

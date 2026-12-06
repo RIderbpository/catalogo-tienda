@@ -10,6 +10,7 @@ import { routes } from '../../src/app/routes';
 import { CatalogDB, setDB } from '../../src/db/database';
 import { loadExampleProducts, seedCategoriesOnce } from '../../src/db/seed';
 import { changePrice } from '../../src/db/repositories/prices';
+import { adminSession } from '../../src/services/adminSession';
 
 let db: CatalogDB;
 let dbName: string;
@@ -24,6 +25,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   cleanup();
+  adminSession.reset();
   // Deja terminar las consultas pendientes antes de cerrar la base.
   await new Promise((resolve) => setTimeout(resolve, 20));
   db.close();
@@ -144,6 +146,7 @@ describe('inicio', () => {
 describe('datos de ejemplo desde Configuración', () => {
   it('borra y vuelve a cargar los productos de ejemplo', async () => {
     window.confirm = () => true;
+    adminSession.unlock(5);
     renderAt('/admin/configuracion');
     fireEvent.click(screen.getByRole('button', { name: 'Borrar productos de ejemplo' }));
     expect((await screen.findByRole('status')).textContent).toBe('Se borraron 10 productos de ejemplo.');

@@ -107,6 +107,21 @@ export async function deleteCategory(db: CatalogDB, id: string): Promise<void> {
 export async function moveProducts(db: CatalogDB, fromCategoryId: string, toCategoryId: string): Promise<number> {
   return db.transaction('rw', db.categories, db.products, async () => {
     if (!(await db.categories.get(toCategoryId))) throw new DataError('not_found', 'La categoría de destino no existe.');
-    return db.products.where('categoryId').equals(fromCategoryId).modify({ categoryId: toCategoryId, updatedAt: nowISO() });
+    const now = nowISO();
+    // La subcategoría anterior no pertenece a la nueva categoría: se quita.
+    return db.products.where('categoryId').equals(fromCategoryId).modify((p) => {
+      p.categoryId = toCategoryId;
+      delete p.subcategoryId;
+      p.updatedAt = now;
+    });
+  });
+}
+
+/** Saca los productos de una subcategoría (siguen en su categoría principal). Paso previo a eliminarla. */
+export async function clearSubcategory(db: CatalogDB, subcategoryId: string): Promise<number> {
+  const now = nowISO();
+  return db.products.where('subcategoryId').equals(subcategoryId).modify((p) => {
+    delete p.subcategoryId;
+    p.updatedAt = now;
   });
 }

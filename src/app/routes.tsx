@@ -9,6 +9,13 @@ import { SearchScreen } from '../features/search/SearchScreen';
 import { CalculatorScreen } from '../features/calculator/CalculatorScreen';
 import { FavoritesScreen } from '../features/favorites/FavoritesScreen';
 import { AdminScreen } from '../features/admin/AdminScreen';
+import { AdminGate } from '../features/admin/AdminGate';
+import { AdminProductsScreen } from '../features/admin/AdminProductsScreen';
+import { ProductFormScreen } from '../features/admin/ProductFormScreen';
+import { PriceChangeScreen } from '../features/admin/PriceChangeScreen';
+import { CategoriesAdminScreen } from '../features/admin/CategoriesAdminScreen';
+import { InactiveProductsScreen } from '../features/admin/InactiveProductsScreen';
+import { ChangePinScreen } from '../features/admin/ChangePinScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { BackupScreen } from '../features/backup/BackupScreen';
 import { NotFoundScreen } from '../features/notfound/NotFoundScreen';
@@ -27,9 +34,24 @@ export const routes: RouteObject[] = [
       { path: 'buscar', element: <SearchScreen /> },
       { path: 'calculadora', element: <CalculatorScreen /> },
       { path: 'favoritos', element: <FavoritesScreen /> },
-      { path: 'admin', element: <AdminScreen /> },
-      { path: 'admin/configuracion', element: <SettingsScreen /> },
-      { path: 'admin/copias', element: <BackupScreen /> },
+      {
+        // Todo lo que está dentro de /admin pide el PIN.
+        path: 'admin',
+        element: <AdminGate />,
+        children: [
+          { index: true, element: <AdminScreen /> },
+          { path: 'productos', element: <AdminProductsScreen mode="edit" /> },
+          { path: 'precios', element: <AdminProductsScreen mode="price" /> },
+          { path: 'producto/nuevo', element: <ProductFormScreen /> },
+          { path: 'producto/:productId', element: <ProductFormScreen /> },
+          { path: 'precio/:productId', element: <PriceChangeScreen /> },
+          { path: 'categorias', element: <CategoriesAdminScreen /> },
+          { path: 'inactivos', element: <InactiveProductsScreen /> },
+          { path: 'pin', element: <ChangePinScreen /> },
+          { path: 'configuracion', element: <SettingsScreen /> },
+          { path: 'copias', element: <BackupScreen /> },
+        ],
+      },
       { path: '*', element: <NotFoundScreen /> },
     ],
   },

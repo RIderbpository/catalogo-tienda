@@ -2,9 +2,74 @@
  * Pruebas de la app compilada, como la verá el iPhone: navegación, instalación (manifest)
  * y funcionamiento sin internet.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { deflateSync } from 'node:zlib';
 
-const mainLabel = (page: import('@playwright/test').Page) => page.getByRole('main').getAttribute('aria-label');
+const mainLabel = (page: Page) => page.getByRole('main').getAttribute('aria-label');
+
+/** Escribe un PIN con el teclado numérico de la app y pulsa el botón indicado. */
+async function typePin(page: Page, pin: string, submit: string) {
+  for (const digit of pin) await page.getByRole('button', { name: digit, exact: true }).click();
+  await page.getByRole('button', { name: submit }).click();
+}
+
+/** Primer ingreso a Administrar: crea el PIN 1234 (solo existe en esta prueba). */
+async function createPin(page: Page) {
+  await expect(page.getByRole('heading', { name: 'Crea un PIN de administración' })).toBeVisible();
+  await typePin(page, '1234', 'Seguir');
+  await expect(page.getByRole('heading', { name: 'Repite el PIN' })).toBeVisible();
+  await typePin(page, '1234', 'Guardar');
+}
+
+/** Carga los 10 productos ficticios desde Configuración (pide crear el PIN primero). */
+async function loadExamples(page: Page) {
+  await page.goto('./#/admin/configuracion');
+  await createPin(page);
+  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Se cargaron 10 productos de ejemplo/);
+}
+
+/** Imagen PNG de prueba (un degradado), del tamaño indicado. */
+function testPng(width: number, height: number): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bits
+  header[9] = 2; // RGB
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    const row = y * (width * 3 + 1);
+    for (let x = 0; x < width; x++) {
+      raw[row + 1 + x * 3] = Math.round((x / width) * 255);
+      raw[row + 2 + x * 3] = 140;
+      raw[row + 3 + x * 3] = Math.round((y / height) * 255);
+    }
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 test('abre en Inicio con el nombre de la tienda', async ({ page }) => {
   await page.goto('./');
@@ -20,13 +85,19 @@ test('las 5 pestañas y las pantallas internas se recorren', async ({ page }) =>
     ['Catálogo', '02-catalogo'],
     ['Calculadora', '03-calculadora'],
     ['Favoritos', '04-favoritos'],
-    ['Administrar', '05-administrar'],
   ];
   for (const [tab, file] of shots) {
     await tabs.getByRole('link', { name: tab }).click();
     await expect.poll(() => mainLabel(page)).toBe(tab);
     await page.screenshot({ path: `test-results/pantallas/${file}.png`, fullPage: true });
   }
+
+  await tabs.getByRole('link', { name: 'Administrar' }).click();
+  await expect.poll(() => mainLabel(page)).toBe('Acceso de administración');
+  await page.screenshot({ path: 'test-results/pantallas/05-crear-pin.png', fullPage: true });
+  await createPin(page);
+  await expect.poll(() => mainLabel(page)).toBe('Administrar');
+  await page.screenshot({ path: 'test-results/pantallas/05-administrar.png', fullPage: true });
 
   await page.getByRole('link', { name: 'Copias de seguridad' }).click();
   await expect.poll(() => mainLabel(page)).toBe('Copias de seguridad');
@@ -87,9 +158,7 @@ test('al abrir por primera vez crea la base de datos con las 20 categorías', as
 });
 
 test('con productos de ejemplo: categorías, catálogo y ficha', async ({ page }) => {
-  await page.goto('./#/admin/configuracion');
-  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
-  await expect(page.getByRole('status')).toHaveText(/Se cargaron 10 productos de ejemplo/);
+  await loadExamples(page);
 
   await page.goto('./#/catalogo/categorias');
   await expect(page.getByRole('link', { name: /Arroz\s*1 producto/ })).toBeVisible();
@@ -112,9 +181,7 @@ test('con productos de ejemplo: categorías, catálogo y ficha', async ({ page }
 });
 
 test('buscador: resultados mientras se escribe, con errores de escritura', async ({ page }) => {
-  await page.goto('./#/admin/configuracion');
-  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
-  await expect(page.getByRole('status')).toHaveText(/productos de ejemplo/);
+  await loadExamples(page);
 
   await page.goto('./#/');
   await page.getByRole('button', { name: /Buscar producto/ }).click();
@@ -132,9 +199,7 @@ test('buscador: resultados mientras se escribe, con errores de escritura', async
 });
 
 test('calculadora: 350 g de azúcar = S/ 1.75 escribiendo en el teclado', async ({ page }) => {
-  await page.goto('./#/admin/configuracion');
-  await page.getByRole('button', { name: 'Cargar productos de ejemplo' }).click();
-  await expect(page.getByRole('status')).toHaveText(/productos de ejemplo/);
+  await loadExamples(page);
 
   await page.goto('./#/calculadora');
   await page.getByRole('searchbox').pressSequentially('azucar');
@@ -143,4 +208,71 @@ test('calculadora: 350 g de azúcar = S/ 1.75 escribiendo en el teclado', async 
   await expect(page.getByLabel('Resultado')).toContainText('S/ 1.75');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/pantallas/12-calculadora.png' });
+});
+
+test('administración: PIN, producto nuevo con foto y cambio de precio', async ({ page }) => {
+  await loadExamples(page);
+
+  // Producto nuevo con foto grande: se reduce a 1024 px y se guarda como JPEG.
+  await page.goto('./#/admin/producto/nuevo');
+  await page.getByLabel('Nombre *').fill('Quinua (EJEMPLO)');
+  await page.getByLabel('Categoría *').selectOption({ label: '🫘 Granos y menestras' });
+  await page.getByLabel('Elegir foto').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: testPng(2000, 1500) });
+  await expect(page.getByRole('img', { name: 'Foto nueva del producto' })).toBeVisible();
+  await page.getByLabel('Precio de venta (S/)').fill('14.50');
+  await page.screenshot({ path: 'test-results/pantallas/13-nuevo-producto.png', fullPage: true });
+  await page.getByRole('button', { name: 'Guardar producto' }).click();
+
+  await expect(page.getByLabel('Precio registrado')).toContainText('S/ 14.50');
+  const photo = page.locator('.product-thumb.lg img');
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([1024, 768]);
+  const stored = await page.evaluate(
+    () =>
+      new Promise<{ type: string; size: number }>((resolve, reject) => {
+        const open = indexedDB.open('mi-catalogo');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const req = open.result.transaction('photos').objectStore('photos').getAll();
+          req.onsuccess = () => {
+            const [p] = req.result as { blob: Blob }[];
+            resolve({ type: p!.blob.type, size: p!.blob.size });
+            open.result.close();
+          };
+        };
+      }),
+  );
+  expect(stored.type).toBe('image/jpeg');
+  expect(stored.size).toBeLessThan(300_000);
+  await page.screenshot({ path: 'test-results/pantallas/14-ficha-con-foto.png' });
+
+  // Cambio de precio con confirmación.
+  await page.getByRole('link', { name: 'Cambiar precio' }).click();
+  await page.getByLabel('Precio nuevo (S/)').fill('15.20');
+  await page.getByRole('button', { name: 'Revisar cambio' }).click();
+  const dialog = page.getByRole('dialog', { name: '¿Confirmas el cambio de precio?' });
+  await expect(dialog).toContainText('Diferencia: +S/ 0.70 (+4.8 %)');
+  await page.screenshot({ path: 'test-results/pantallas/15-confirmar-precio.png' });
+  await dialog.getByRole('button', { name: 'Sí, cambiar precio' }).click();
+  await expect(page.getByRole('status')).toContainText('cambiado a S/ 15.20');
+
+  // Se ve en el catálogo y en Inicio («Precios cambiados»).
+  await page.goto('./#/catalogo');
+  await expect(page.getByRole('link', { name: /Quinua \(EJEMPLO\)/ })).toContainText('S/ 15.20');
+  await page.goto('./#/');
+  await expect(page.getByText('S/ 14.50 → S/ 15.20')).toBeVisible();
+});
+
+test('administración: el PIN incorrecto no abre el panel', async ({ page }) => {
+  await page.goto('./#/admin');
+  await createPin(page);
+  await page.getByRole('button', { name: /Cerrar panel/ }).click();
+  await expect(page.getByRole('heading', { name: 'Escribe tu PIN' })).toBeVisible();
+  await typePin(page, '9999', 'Entrar');
+  await expect(page.getByRole('alert')).toContainText('PIN incorrecto. Te quedan 4 intentos');
+  await page.screenshot({ path: 'test-results/pantallas/16-pin-incorrecto.png' });
+  // También con el teclado físico.
+  await page.keyboard.type('1234');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => mainLabel(page)).toBe('Administrar');
 });

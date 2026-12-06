@@ -2,11 +2,12 @@
  * Pruebas de navegación: cada pestaña abre su pantalla, el botón "Atrás" regresa
  * y las funciones pendientes indican en qué etapa llegan.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { routes } from '../../src/app/routes';
+import { adminSession } from '../../src/services/adminSession';
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
@@ -16,7 +17,12 @@ function renderAt(path: string) {
 
 const mainLabel = () => screen.getByRole('main').getAttribute('aria-label');
 
-afterEach(cleanup);
+// El acceso con PIN se prueba en admin.test.tsx; aquí el panel ya está abierto.
+beforeEach(() => adminSession.unlock(5));
+afterEach(() => {
+  cleanup();
+  adminSession.reset();
+});
 
 describe('barra de pestañas', () => {
   it('muestra las 5 pestañas principales', () => {
@@ -76,7 +82,7 @@ describe('botón Atrás', () => {
 
 describe('funciones pendientes', () => {
   it.each([
-    ['/admin', 7],
+    ['/favoritos', 9],
     ['/admin/copias', 10],
   ])('%s indica que llega en la Etapa %i', (path, stage) => {
     renderAt(path);
@@ -87,9 +93,12 @@ describe('funciones pendientes', () => {
 
   it('las opciones de administración sin implementar están desactivadas', () => {
     renderAt('/admin');
-    const row = screen.getByText('Nuevo producto').closest('.menu-row');
+    const row = screen.getByText('Historial de precios').closest('.menu-row');
     expect(row?.getAttribute('aria-disabled')).toBe('true');
-    expect(screen.queryByRole('link', { name: /Nuevo producto/ })).toBeNull();
+    expect(row?.textContent).toContain('Etapa 8');
+    expect(screen.queryByRole('link', { name: /Historial de precios/ })).toBeNull();
+    // Las de la Etapa 7 ya funcionan.
+    expect(screen.getByRole('link', { name: /Nuevo producto/ })).toBeTruthy();
   });
 });
 

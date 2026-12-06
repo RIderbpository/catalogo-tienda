@@ -21,7 +21,7 @@ export const STAGES = {
 export type StageNumber = keyof typeof STAGES;
 
 /** Etapa en la que se encuentra esta versión de la app. */
-export const CURRENT_STAGE: StageNumber = 6;
+export const CURRENT_STAGE: StageNumber = 7;
 
 export function stageLabel(stage: StageNumber): string {
   return `llega en la Etapa ${stage} (${STAGES[stage]})`;
