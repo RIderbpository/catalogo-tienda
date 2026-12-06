@@ -324,13 +324,16 @@ test('historial de precios: gráfico, lista y vista general', async ({ page }) =
   await page.getByRole('link', { name: /Azúcar rubia/ }).click();
   await page.waitForURL(/#\/producto\/[^/]+$/);
   const productId = page.url().split('/producto/')[1]!;
+  // Se navega tocando los botones (como en el iPhone) y los 3 cambios se hacen en la misma pantalla.
+  await page.getByRole('link', { name: 'Cambiar precio' }).click();
+  await expect(page.getByLabel('Precio actual')).toContainText('S/ 5.00');
   for (const [price, reason] of [['5.40', 'Subió el proveedor'], ['5.20', ''], ['5.80', 'Temporada']]) {
-    await page.goto(`./#/admin/precio/${productId}`);
     await page.getByLabel('Precio nuevo (S/)').fill(price!);
-    if (reason) await page.getByLabel('Motivo').fill(reason);
+    await page.getByLabel('Motivo').fill(reason!);
     await page.getByRole('button', { name: 'Revisar cambio' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Sí, cambiar precio' }).click();
     await expect(page.getByRole('status')).toContainText(`cambiado a S/ ${price}`);
+    await expect(page.getByLabel('Precio actual')).toContainText(`S/ ${price}`);
   }
 
   await page.goto(`./#/producto/${productId}`);
@@ -346,7 +349,8 @@ test('historial de precios: gráfico, lista y vista general', async ({ page }) =
   await expect(page.locator('.chart-tooltip')).toContainText('S/ 5.80');
   await page.screenshot({ path: 'test-results/pantallas/19-historial-producto.png' });
 
-  await page.goto('./#/admin/historial');
+  await page.getByRole('navigation', { name: 'Secciones principales' }).getByRole('link', { name: 'Administrar' }).click();
+  await page.getByRole('link', { name: 'Historial de precios' }).click();
   await expect(page.getByLabel('Resumen')).toContainText('Cambios3');
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/pantallas/20-historial-general.png' });
