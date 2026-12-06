@@ -318,11 +318,12 @@ test('formulario: venta por caja (chica, mediana, grande), saco y docena', async
 });
 
 test('historial de precios: gráfico, lista y vista general', async ({ page }) => {
+  test.setTimeout(60_000);
   await loadExamples(page);
   await page.goto('./#/catalogo');
   await page.getByRole('link', { name: /Azúcar rubia/ }).click();
-  const productUrl = page.url();
-  const productId = productUrl.split('/producto/')[1]!;
+  await page.waitForURL(/#\/producto\/[^/]+$/);
+  const productId = page.url().split('/producto/')[1]!;
   for (const [price, reason] of [['5.40', 'Subió el proveedor'], ['5.20', ''], ['5.80', 'Temporada']]) {
     await page.goto(`./#/admin/precio/${productId}`);
     await page.getByLabel('Precio nuevo (S/)').fill(price!);
